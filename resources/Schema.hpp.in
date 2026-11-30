@@ -1,0 +1,7 @@
+#pragma once
+
+namespace SQL {
+    inline constexpr char Schema[] = R"SQL(
+    @DATABASE_SCHEMA@
+    )SQL";
+}
