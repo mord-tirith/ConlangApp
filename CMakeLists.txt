@@ -30,7 +30,7 @@ configure_file(
 
 ## Library
 add_library(ConlangDatabase STATIC
-	src/SQL/DatabaseManager.cpp
+	src/SQL/SavefileManager.cpp
 )
 
 target_include_directories(ConlangDatabase
@@ -47,7 +47,7 @@ target_link_libraries(ConlangDatabase
 # Test Interfaces
 ## Database Tests
 add_executable(DatabaseTest
-	tests/DatabaseTest.cpp
+	tests/SavefileTest.cpp
 )
 
 target_link_libraries(DatabaseTest

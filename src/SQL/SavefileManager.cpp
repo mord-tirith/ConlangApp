@@ -1,11 +1,11 @@
 #include "Schema.hpp"
-#include "DatabaseManager.hpp"
+#include "SavefileManager.hpp"
 
 #include <iostream>
 #include <sqlite3.h>
 #include <filesystem>
 
-bool    DatabaseManager::create(const std::string& path) {
+bool    SavefileManager::create(const std::string& path) {
     if (std::filesystem::exists(path))
         return false;
 

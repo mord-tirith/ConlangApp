@@ -2,7 +2,7 @@
 
 #include <string>
 
-class DatabaseManager {
+class SavefileManager {
     public:
         bool    create(const std::string& path);
 };
