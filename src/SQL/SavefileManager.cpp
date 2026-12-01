@@ -1,41 +1,57 @@
-#include "Schema.hpp"
 #include "SavefileManager.hpp"
 
-#include <iostream>
-#include <sqlite3.h>
-#include <filesystem>
+#include <utility>
+#include <stdexcept>
+
+SavefileManager::SavefileManager(std::unique_ptr<Connection> connection): _connection(std::move(connection)) {
+    if (_connection == nullptr) {
+        throw std::invalid_argument(
+            "SavefileManager requires a valid Connection."
+        );
+    }
+}
 
 bool    SavefileManager::create(const std::string& path) {
-    if (std::filesystem::exists(path))
+    if (isOpen() || path.empty())
         return false;
 
-    sqlite3*    db = nullptr;
+    return _connection->create(path, CURRENT_VERSION);
+}
 
-    int result = sqlite3_open(path.c_str(), &db);
-
-    if (result != SQLITE_OK) {
-        sqlite3_close(db);
+bool    SavefileManager::open(const std::string& path) {
+    if (isOpen() || path.empty())
         return false;
-    }
 
-    result = sqlite3_exec(
-        db,
-        SQL::Schema,
-        nullptr,
-        nullptr,
-        nullptr
-    );
+    if (!_connection->open(path))
+        return false;
 
-    if (result != SQLITE_OK) {
-        std::cerr << sqlite3_errmsg(db) << '\n';
-
-        sqlite3_close(db);
-        std::filesystem::remove(path);
-
+    if (_connection->getVersion() != CURRENT_VERSION) {
+        _connection->close();
         return false;
     }
-
-    sqlite3_close(db);
 
     return true;
+}
+
+bool    SavefileManager::save() {
+    if (!isOpen())
+        return false;
+
+    return _connection->save();
+}
+
+bool    SavefileManager::close() {
+    return _connection->close();
+}
+
+bool    SavefileManager::isOpen() const {
+    return _connection->isOpen();
+}
+
+int    SavefileManager::getVersion() const {
+    return _connection->getVersion();
+}
+
+bool    SavefileManager::isDirty() const {
+    return _connection->isDirty();
 }
