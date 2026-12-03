@@ -29,27 +29,35 @@ configure_file(
 )
 
 ## Library
-add_library(ConlangDatabase STATIC
-	src/SQL/SavefileManager.cpp
+add_library(ConlangSavefile STATIC
+	src/savefile/SavefileManager.cpp
+	src/savefile/SQLiteConnection.cpp
 )
 
-target_include_directories(ConlangDatabase
+target_include_directories(ConlangSavefile
 	PUBLIC
 		inc
 	PRIVATE
 		"${CMAKE_CURRENT_BINARY_DIR}/generated"
 )
 
-target_link_libraries(ConlangDatabase
+target_link_libraries(ConlangSavefile
 	PRIVATE SQLite3::SQLite3
 )
 
-# Test Interfaces
-## Database Tests
-add_executable(DatabaseTest
-	tests/SavefileTest.cpp
+# Savefile tests
+
+enable_testing()
+
+add_executable(SavefileTest
+    tests/SavefileTest.cpp
 )
 
-target_link_libraries(DatabaseTest
-	PRIVATE ConlangDatabase
+target_link_libraries(SavefileTest
+    PRIVATE ConlangSavefile
+)
+
+add_test(
+    NAME SavefileLifecycle
+    COMMAND SavefileTest
 )
